@@ -22,6 +22,42 @@
   --status-ready-border: rgba(34, 197, 94, 0.75);
   --status-extension: #facc15;
   --status-offline: #f87171;
+  --zl-foreground: #1f2538;
+  --zl-foreground-soft: rgba(31, 36, 57, 0.72);
+  --zl-surface-bg: rgba(255, 255, 255, 0.88);
+  --zl-surface-border: rgba(188, 198, 221, 0.6);
+  --zl-surface-shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
+  --zl-surface-hover-bg: rgba(254, 254, 255, 0.94);
+  --zl-surface-hover-border: rgba(134, 146, 185, 0.6);
+  --zl-connected-border: rgba(34, 197, 94, 0.45);
+  --zl-connected-bg: rgba(56, 189, 113, 0.16);
+  --zl-connected-shadow: 0 18px 40px rgba(56, 189, 113, 0.22);
+  --zl-connected-foreground: rgba(15, 53, 33, 0.92);
+  --zl-offline-border: rgba(203, 213, 225, 0.6);
+  --zl-offline-bg: rgba(240, 244, 249, 0.82);
+  --zl-offline-shadow: 0 14px 34px rgba(148, 163, 184, 0.24);
+  --zl-offline-foreground: rgba(47, 61, 87, 0.88);
+  --zl-icon-gradient: linear-gradient(135deg, rgba(248, 208, 122, 0.95) 0%, rgba(242, 119, 190, 0.95) 52%, rgba(124, 122, 248, 0.95) 100%);
+  --zl-icon-inner-bg: rgba(255, 255, 255, 0.92);
+  --zl-title-color: rgba(32, 38, 59, 0.85);
+  --zl-title-color-connected: rgba(24, 128, 67, 0.9);
+  --zl-title-color-offline: rgba(87, 104, 136, 0.85);
+  --zl-status-ready-border: var(--status-ready-border);
+  --zl-status-connected: var(--status-connected);
+  --zl-status-extension: var(--status-extension);
+  --zl-status-offline: var(--status-offline);
+  --zl-status-line-color: rgba(38, 46, 72, 0.86);
+  --zl-status-line-color-offline: rgba(115, 126, 158, 0.85);
+  --zl-action-surface: linear-gradient(135deg, rgba(144, 156, 187, 0.16), rgba(110, 120, 160, 0.12));
+  --zl-action-border: rgba(167, 178, 210, 0.3);
+  --zl-mode-action-outline: rgba(133, 147, 191, 0.7);
+  --zl-mode-action-halo: 0 0 0 2px rgba(180, 192, 226, 0.4);
+  --zl-chevron-color: rgba(47, 61, 100, 0.82);
+  --zl-disconnect-surface: rgba(239, 68, 68, 0.18);
+  --zl-disconnect-surface-hover: rgba(239, 68, 68, 0.26);
+  --zl-disconnect-shadow: 0 12px 24px rgba(220, 38, 38, 0.16);
+  --zl-disconnect-shadow-hover: 0 16px 32px rgba(220, 38, 38, 0.24);
+  --zl-disconnect-foreground: rgba(255, 255, 255, 0.95);
 }
 
 :root[data-theme="dark"] {
@@ -47,6 +83,42 @@
   --status-ready-border: rgba(74, 222, 128, 0.82);
   --status-extension: #fde047;
   --status-offline: #fca5a5;
+  --zl-foreground: #f8fafc;
+  --zl-foreground-soft: rgba(226, 232, 240, 0.78);
+  --zl-surface-bg: rgba(32, 41, 66, 0.5);
+  --zl-surface-border: rgba(226, 232, 240, 0.18);
+  --zl-surface-shadow: 0 18px 38px rgba(4, 7, 19, 0.5);
+  --zl-surface-hover-bg: rgba(44, 54, 86, 0.58);
+  --zl-surface-hover-border: rgba(226, 232, 240, 0.3);
+  --zl-connected-border: rgba(112, 224, 143, 0.65);
+  --zl-connected-bg: rgba(64, 143, 101, 0.32);
+  --zl-connected-shadow: 0 22px 46px rgba(10, 25, 19, 0.6);
+  --zl-connected-foreground: rgba(226, 252, 239, 0.94);
+  --zl-offline-border: rgba(148, 163, 184, 0.35);
+  --zl-offline-bg: rgba(30, 34, 52, 0.9);
+  --zl-offline-shadow: 0 14px 32px rgba(8, 14, 27, 0.48);
+  --zl-offline-foreground: rgba(214, 226, 255, 0.88);
+  --zl-icon-gradient: linear-gradient(135deg, rgba(248, 208, 122, 0.95) 0%, rgba(242, 119, 190, 0.95) 52%, rgba(124, 122, 248, 0.95) 100%);
+  --zl-icon-inner-bg: rgba(16, 21, 45, 0.88);
+  --zl-title-color: rgba(226, 232, 240, 0.82);
+  --zl-title-color-connected: rgba(134, 239, 172, 0.92);
+  --zl-title-color-offline: rgba(199, 210, 254, 0.78);
+  --zl-status-ready-border: var(--status-ready-border);
+  --zl-status-connected: var(--status-connected);
+  --zl-status-extension: var(--status-extension);
+  --zl-status-offline: var(--status-offline);
+  --zl-status-line-color: rgba(226, 232, 240, 0.82);
+  --zl-status-line-color-offline: rgba(203, 213, 225, 0.82);
+  --zl-action-surface: linear-gradient(135deg, rgba(30, 41, 59, 0.55), rgba(15, 23, 42, 0.55));
+  --zl-action-border: rgba(148, 163, 184, 0.28);
+  --zl-mode-action-outline: rgba(255, 255, 255, 0.65);
+  --zl-mode-action-halo: 0 0 0 2px rgba(148, 163, 184, 0.32);
+  --zl-chevron-color: rgba(226, 232, 240, 0.85);
+  --zl-disconnect-surface: rgba(248, 113, 113, 0.2);
+  --zl-disconnect-surface-hover: rgba(248, 113, 113, 0.28);
+  --zl-disconnect-shadow: 0 12px 28px rgba(225, 29, 72, 0.32);
+  --zl-disconnect-shadow-hover: 0 16px 34px rgba(225, 29, 72, 0.4);
+  --zl-disconnect-foreground: rgba(255, 255, 255, 0.95);
 }
 
 * {

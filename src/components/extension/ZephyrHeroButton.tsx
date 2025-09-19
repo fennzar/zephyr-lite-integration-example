@@ -3,6 +3,7 @@ import { type KeyboardEvent, type MouseEvent, useEffect, useRef, useState } from
 import { ZephLogo } from "@/components/icons/svgs";
 
 import type { HeroButtonBaseProps, ConnectionState } from "./heroButtonTypes";
+import styles from "./ZephyrHeroButton.module.css";
 
 export type ZephyrHeroButtonProps = HeroButtonBaseProps;
 
@@ -33,14 +34,12 @@ export default function ZephyrHeroButton({
   const actionMode = isConnected && showActions;
 
   const heroButtonClasses = [
-    "hero__button",
-    "hero__button--variant-zephyr-lite",
-    isConnected && !actionMode ? "hero__button--connected" : null,
-    !isConnected ? "hero__button--disconnected" : null,
-    providerReady ? "hero__button--provider-ready" : "hero__button--provider-offline",
-    size === 'compact' ? 'hero__button--compact' : null,
-    actionMode ? 'hero__button--action' : null,
-    transitioningOut && !actionMode ? 'hero__button--transitioning-out' : null,
+    styles.root,
+    size === "compact" ? styles.sizeCompact : null,
+    isConnected && !actionMode ? styles.stateConnected : null,
+    !providerReady ? styles.stateProviderOffline : null,
+    actionMode ? styles.modeAction : null,
+    transitioningOut && !actionMode ? styles.transitioningOut : null,
   ]
     .filter(Boolean)
     .join(" ");
@@ -72,10 +71,17 @@ export default function ZephyrHeroButton({
   const indicatorBusy = connecting;
   const heroActionDisplay = `${heroActionLabel.toUpperCase()}`;
 
+  const dotStateClass: Record<ConnectionState, string> = {
+    connected: styles.statusDotConnected,
+    ready: styles.statusDotReady,
+    extension: styles.statusDotExtension,
+    offline: styles.statusDotOffline,
+  };
+
   const zephyrDotClasses = [
-    "hero__button-dot",
-    `hero__button-dot--${connectionState}`,
-    indicatorBusy ? "hero__button-dot--busy" : null,
+    styles.statusDot,
+    dotStateClass[connectionState],
+    indicatorBusy ? styles.statusDotBusy : null,
   ]
     .filter(Boolean)
     .join(" ");
@@ -223,23 +229,34 @@ export default function ZephyrHeroButton({
         aria-label="Wallet actions"
         onMouseLeave={handleActionMouseLeave}
       >
-        <span aria-hidden className="hero__button-action-wipe" />
-        <div className="hero__button-group">
+        <div className={styles.actionGroup}>
           <button
             type="button"
-            className={"hero__button-main-btn"}
+            className={styles.actionMain}
             onClick={handleSwitchClick}
             onKeyDown={handleSwitchKeyDown}
             disabled={heroButtonDisabled}
           >
-            <span className="button__icon" aria-hidden>
+            <span className={styles.iconBadge} aria-hidden>
               <ZephLogo size={logoSize} />
             </span>
-            <span className="hero__button-action-text">Switch wallet</span>
+            <span className={styles.actionLabel}>
+              <span className={styles.actionLabelText}>Switch wallet</span>
+              <span aria-hidden className={styles.actionChevron}>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 640 640"
+                  fill="currentColor"
+                  focusable="false"
+                >
+                  <path d="M297.4 470.6C309.9 483.1 330.2 483.1 342.7 470.6L534.7 278.6C547.2 266.1 547.2 245.8 534.7 233.3C522.2 220.8 501.9 220.8 489.4 233.3L320 402.7L150.6 233.4C138.1 220.9 117.8 220.9 105.3 233.4C92.8 245.9 92.8 266.2 105.3 278.7L297.3 470.7z" />
+                </svg>
+              </span>
+            </span>
           </button>
           <button
             type="button"
-            className="hero__button-disconnect"
+            className={styles.actionDisconnect}
             onClick={handleDisconnect}
             onKeyDown={handleDisconnectKeyDown}
             disabled={heroButtonDisabled}
@@ -247,14 +264,18 @@ export default function ZephyrHeroButton({
           >
             <svg
               aria-hidden
-              className="hero__button-disconnect-icon"
+              className={styles.disconnectIcon}
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 640 640"
               focusable="false"
             >
               <path
-                d="M352 64C352 46.3 337.7 32 320 32C302.3 32 288 46.3 288 64L288 320C288 337.7 302.3 352 320 352C337.7 352 352 337.7 352 320L352 64zM210.3 162.4C224.8 152.3 228.3 132.3 218.2 117.8C208.1 103.3 188.1 99.8 173.6 109.9C107.4 156.1 64 233 64 320C64 461.4 178.6 576 320 576C461.4 576 576 461.4 576 320C576 233 532.6 156.1 466.3 109.9C451.8 99.8 431.9 103.3 421.7 117.8C411.5 132.3 415.1 152.2 429.6 162.4C479.4 197.2 511.9 254.8 511.9 320C511.9 426 425.9 512 319.9 512C213.9 512 128 426 128 320C128 254.8 160.5 197.1 210.3 162.4z"
-                fill="currentColor"
+                d="M320 96v224m111.2-145.6A176 176 0 1 1 208 174.4"
+                fill="none"
+                stroke="rgba(255, 255, 255, 0.85)"
+                strokeWidth="52"
+                strokeLinecap="round"
+                strokeLinejoin="round"
               />
             </svg>
           </button>
@@ -272,17 +293,17 @@ export default function ZephyrHeroButton({
       onMouseLeave={handleBaseMouseLeave}
       disabled={heroButtonDisabled}
     >
-      <span className="button__icon" aria-hidden>
+      <span className={styles.iconBadge} aria-hidden>
         <ZephLogo size={logoSize} />
       </span>
-      <span className="hero__button-lines">
-        <span className="hero__button-light" aria-hidden>
+      <span className={styles.layout}>
+        <span className={styles.statusLight} aria-hidden>
           <span className={zephyrDotClasses} />
         </span>
-        <span className="hero__button-copy">
-          <span className="hero__button-title">Zephyr Lite</span>
-          <span className="hero__button-line hero__button-line--status" aria-hidden>
-            <span className="hero__button-status-text">{heroActionDisplay}</span>
+        <span className={styles.copy}>
+          <span className={styles.title}>Zephyr Lite</span>
+          <span className={styles.statusLine} aria-hidden>
+            <span className={styles.statusText}>{heroActionDisplay}</span>
           </span>
         </span>
       </span>
