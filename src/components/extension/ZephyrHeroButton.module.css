@@ -4,10 +4,10 @@
   align-items: center;
   justify-content: flex-start;
   gap: 14px;
-  padding: 10px 16px 10px 12px;
+  padding: 12px 12px 12px 12px;
   width: 260px;
   max-width: 260px;
-  border-radius: 16px;
+  border-radius: 12px;
   border: 1px solid var(--zl-surface-border);
   background: var(--zl-surface-bg);
   color: var(--zl-foreground);
@@ -21,9 +21,19 @@
     opacity 0.18s ease;
   cursor: pointer;
   overflow: hidden;
+  min-height: 64px;
+  max-height: 64px;
+  height: 64px;
 }
 
 .root:hover:not(:disabled) {
+  border-color: var(--zl-surface-hover-border);
+  background: var(--zl-surface-hover-bg);
+  box-shadow: 0 18px 36px rgba(21, 24, 55, 0.28);
+  transform: translateY(-1px);
+}
+
+.forceHover {
   border-color: var(--zl-surface-hover-border);
   background: var(--zl-surface-hover-bg);
   box-shadow: 0 18px 36px rgba(21, 24, 55, 0.28);
@@ -65,7 +75,9 @@
 
 .modeAction {
   padding: 0;
-  min-height: 54px;
+  min-height: 64px;
+  max-height: 64px;
+  height: 64px;
   border-color: var(--zl-mode-action-outline);
   box-shadow: var(--zl-mode-action-halo);
   background: transparent;
@@ -146,7 +158,7 @@
 
 .title {
   font-size: 0.74rem;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--zl-title-color);
 }
@@ -264,7 +276,7 @@
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  padding: 0.52rem 1.05rem 0.46rem;
+  padding: 0.6rem 1.05rem 0.54rem;
   flex: 1 1 auto;
   min-height: inherit;
   cursor: pointer;
@@ -356,7 +368,7 @@
 }
 
 .actionDisconnect {
-  background: color-mix(in srgb, var(--zl-disconnect-surface) 96%, rgba(255, 255, 255, 0) 4%);
+  background: color-mix(in srgb, var(--zl-disconnect-surface) 98%, rgba(255, 255, 255, 0) 2%);
   color: var(--zl-disconnect-foreground);
   border-top-right-radius: inherit;
   border-bottom-right-radius: inherit;
@@ -383,7 +395,7 @@
 
 .actionDisconnect:hover {
   transform: translateY(-1px);
-  background: color-mix(in srgb, var(--zl-disconnect-surface-hover) 85%, rgba(255, 255, 255, 0) 15%);
+  background: color-mix(in srgb, var(--zl-disconnect-surface-hover) 92%, rgba(255, 255, 255, 0) 8%);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.26), var(--zl-disconnect-shadow-hover);
 }
 
@@ -477,4 +489,201 @@
 
 .modeAction .actionDisconnect {
   animation-delay: 40ms;
+}
+
+.dropdownOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+.dropdownBackdrop {
+  position: absolute;
+  inset: 0;
+  backdrop-filter: blur(12px);
+  background: color-mix(in srgb, rgba(8, 11, 28, 0.72) 75%, rgba(8, 11, 28, 0.82) 25%);
+}
+
+.dropdownPanel {
+  position: relative;
+  z-index: 1;
+  width: min(440px, 100%);
+  max-height: min(520px, 100%);
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, rgba(255, 255, 255, 0.68) 40%, rgba(255, 255, 255, 0) 60%);
+  background: color-mix(
+    in srgb,
+    rgba(18, 20, 46, 0.94) 82%,
+    rgba(40, 42, 85, 0.88) 18%
+  );
+  box-shadow: 0 30px 80px rgba(10, 12, 32, 0.55);
+  overflow: hidden;
+}
+
+.dropdownHeader {
+  padding: 28px 28px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dropdownTitle {
+  font-size: 1.18rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.92);
+  margin: 0;
+}
+
+.dropdownSubtitle {
+  margin: 0;
+  font-size: 0.92rem;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.dropdownBody {
+  padding: 0 28px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-y: auto;
+}
+
+.dropdownError {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(248, 95, 95, 0.16);
+  color: rgba(255, 189, 189, 0.95);
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+
+.dropdownEmpty {
+  margin: 0;
+  font-size: 0.94rem;
+  color: rgba(255, 255, 255, 0.72);
+  letter-spacing: 0.04em;
+}
+
+.accountList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.accountListItem {
+  display: block;
+}
+
+.accountButton {
+  width: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: color-mix(in srgb, rgba(35, 38, 82, 0.68) 80%, rgba(23, 25, 56, 0.94) 20%);
+  color: rgba(255, 255, 255, 0.92);
+  border-radius: 14px;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease,
+    background 0.16s ease;
+}
+
+.accountButton:hover,
+.accountButton:focus-visible {
+  transform: translateY(-1px);
+  box-shadow: 0 16px 28px rgba(10, 12, 32, 0.45);
+  border-color: rgba(255, 255, 255, 0.32);
+  outline: none;
+}
+
+.accountButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+  transform: none;
+  box-shadow: none;
+}
+
+.accountButtonActive {
+  border-color: rgba(94, 234, 212, 0.68);
+  box-shadow: 0 12px 26px rgba(45, 212, 191, 0.38);
+  background: color-mix(in srgb, rgba(17, 24, 39, 0.94) 70%, rgba(45, 212, 191, 0.38) 30%);
+}
+
+.accountButtonLoading {
+  position: relative;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.accountButtonLoading::after {
+  content: "";
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.32);
+  border-top-color: rgba(255, 255, 255, 0.92);
+  animation: spin 0.9s linear infinite;
+  transform: translateY(-50%);
+}
+
+.accountAlias {
+  flex: 1 1 auto;
+  text-align: left;
+  letter-spacing: 0.08em;
+}
+
+.accountMeta {
+  font-size: 0.82rem;
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.62);
+  text-transform: uppercase;
+}
+
+.dropdownFooter {
+  padding: 20px 28px 28px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.dropdownCancel {
+  border: none;
+  border-radius: 999px;
+  padding: 10px 22px;
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+  transition: background 0.16s ease, transform 0.16s ease, color 0.16s ease;
+}
+
+.dropdownCancel:hover,
+.dropdownCancel:focus-visible {
+  background: rgba(255, 255, 255, 0.18);
+  color: rgba(255, 255, 255, 0.92);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.dropdownCancel:active {
+  transform: translateY(0);
 }

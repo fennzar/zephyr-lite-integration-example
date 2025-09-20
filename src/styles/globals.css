@@ -38,7 +38,7 @@
   --zl-offline-shadow: 0 14px 34px rgba(148, 163, 184, 0.24);
   --zl-offline-foreground: rgba(47, 61, 87, 0.88);
   --zl-icon-gradient: linear-gradient(135deg, rgba(248, 208, 122, 0.95) 0%, rgba(242, 119, 190, 0.95) 52%, rgba(124, 122, 248, 0.95) 100%);
-  --zl-icon-inner-bg: rgba(255, 255, 255, 0.92);
+  --zl-icon-inner-bg: rgba(28, 24, 57, 0.88);
   --zl-title-color: rgba(32, 38, 59, 0.85);
   --zl-title-color-connected: rgba(24, 128, 67, 0.9);
   --zl-title-color-offline: rgba(87, 104, 136, 0.85);
