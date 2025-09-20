@@ -271,6 +271,30 @@ export function useZephyrConnection() {
     }
   }, [providerReady, isConnected, sendForm, zephyr]);
 
+  const onSwitchAccount = useCallback(
+    async (address: string) => {
+      if (!address) return;
+      if (!accounts || !accounts.includes(address)) return;
+      if (address === primaryAccount) return;
+      const previousAccounts = accounts ? [...accounts] : null;
+      setError(null);
+      try {
+        await zephyr.switchAccount(address);
+        setAccounts((prev) => {
+          if (!prev) return prev;
+          if (!prev.includes(address)) return prev;
+          return [address, ...prev.filter((acct) => acct !== address)];
+        });
+      } catch (err: any) {
+        const message = err?.message || String(err ?? "Switch account failed");
+        setError(message);
+        setAccounts(previousAccounts);
+        throw new Error(message);
+      }
+    },
+    [accounts, primaryAccount, zephyr],
+  );
+
   const balanceRows = useMemo<BalanceRow[]>(() => {
     if (!balances) return [];
 
@@ -346,5 +370,6 @@ export function useZephyrConnection() {
     sentTxid,
     heroButtonLabel,
     heroButtonDisabled,
+    onSwitchAccount,
   } as const;
 }

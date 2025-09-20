@@ -31,6 +31,7 @@ export default function Home() {
     error,
     pinging,
     pingResult,
+    primaryAccount,
     connectedAccountLabel,
     onConnect,
     onDisconnect,
@@ -46,6 +47,7 @@ export default function Home() {
     sentTxid,
     heroButtonLabel,
     heroButtonDisabled,
+    onSwitchAccount,
   } = useZephyrConnection();
 
   const heroStatus = providerReady
@@ -70,7 +72,14 @@ export default function Home() {
 
   const renderHeroButton = (size: 'tall' | 'compact') =>
     heroVariant === "zephyr-lite" ? (
-      <ZephyrHeroButton key={`zephyr-${size}`} {...heroButtonProps} size={size} />
+      <ZephyrHeroButton
+        key={`zephyr-${size}`}
+        {...heroButtonProps}
+        accounts={accounts}
+        primaryAccount={primaryAccount}
+        onSwitchAccount={onSwitchAccount}
+        size={size}
+      />
     ) : (
       <ClassicHeroButton key={`classic-${size}`} {...heroButtonProps} size={size} />
     );

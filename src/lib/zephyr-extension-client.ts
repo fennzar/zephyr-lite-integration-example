@@ -106,6 +106,19 @@ export function createZephyrClient() {
     sendTransfer(params: { asset: AssetType; to: string; amountAtomic?: string; amount?: string; accountIndex?: number }): Promise<string> {
       return request<string>('zephyr_sendTransfer', params);
     },
+    async switchAccount(address: string): Promise<void> {
+      if (!address) {
+        throw new Error('Address required');
+      }
+      try {
+        await request<void>('zephyr_switchAccount', { address });
+      } catch (err: any) {
+        try {
+          console.warn('[zephyr:client] zephyr_switchAccount error', err?.message || String(err));
+        } catch {}
+        throw new Error(err?.message || 'Switch account failed');
+      }
+    },
     onState(handler: (payload: unknown) => void): () => void {
       if (typeof window === 'undefined') throw new Error('Zephyr provider not available');
       const provider = (window as any).zephyr as ZephyrProvider | undefined;

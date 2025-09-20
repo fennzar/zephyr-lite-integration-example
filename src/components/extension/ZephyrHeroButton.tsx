@@ -7,7 +7,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { createPortal } from "react-dom";
 
 import { ZephLogo } from "@/components/icons/svgs";
 
@@ -43,7 +42,10 @@ export default function ZephyrHeroButton({
   const [dropdownError, setDropdownError] = useState<string | null>(null);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
   const switchButtonRef = useRef<HTMLButtonElement | null>(null);
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
+  const baseButtonRef = useRef<HTMLButtonElement | null>(null);
   const dropdownLabelId = useId();
+  const dropdownPanelId = useId();
 
   const connectionState: ConnectionState = isConnected
     ? "connected"
@@ -63,6 +65,13 @@ export default function ZephyrHeroButton({
     actionMode ? styles.modeAction : null,
     transitioningOut && !actionMode ? styles.transitioningOut : null,
     showAccountDropdown ? styles.forceHover : null,
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  const wrapperClasses = [
+    styles.wrapper,
+    showAccountDropdown ? styles.wrapperExpanded : null,
   ]
     .filter(Boolean)
     .join(" ");
@@ -203,6 +212,7 @@ export default function ZephyrHeroButton({
     setShowAccountDropdown(false);
     setDropdownError(null);
     setSwitchingAddress(null);
+    baseButtonRef.current?.focus();
   };
 
   const handleClick = () => {
@@ -331,11 +341,9 @@ export default function ZephyrHeroButton({
       }
     };
     const handleClickAway = (event: globalThis.MouseEvent) => {
-      const dropdown = dropdownRef.current;
-      const trigger = switchButtonRef.current;
+      const wrapper = wrapperRef.current;
       const target = event.target as Node | null;
-      if (dropdown && dropdown.contains(target)) return;
-      if (trigger && trigger.contains(target)) return;
+      if (wrapper && wrapper.contains(target)) return;
       closeAccountDropdown();
     };
     document.addEventListener("keydown", handleKeyDown);
@@ -354,95 +362,10 @@ export default function ZephyrHeroButton({
     focusTarget?.focus();
   }, [showAccountDropdown, availableAccounts.length]);
 
-  const dropdownPortal =
-    showAccountDropdown && typeof document !== "undefined"
-      ? createPortal(
-          <div className={styles.dropdownOverlay} role="presentation">
-            <div className={styles.dropdownBackdrop} />
-            <div
-              ref={dropdownRef}
-              className={styles.dropdownPanel}
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby={dropdownLabelId}
-            >
-              <header className={styles.dropdownHeader}>
-                <h2 id={dropdownLabelId} className={styles.dropdownTitle}>
-                  Switch Zephyr Lite Wallet
-                </h2>
-                <p className={styles.dropdownSubtitle}>
-                  Choose an address to use for this session.
-                </p>
-              </header>
-              <div className={styles.dropdownBody}>
-                {dropdownError ? (
-                  <div className={styles.dropdownError} role="alert">
-                    {dropdownError}
-                  </div>
-                ) : null}
-                {availableAccounts.length === 0 ? (
-                  <p className={styles.dropdownEmpty}>No Zephyr Lite accounts found.</p>
-                ) : (
-                  <ul className={styles.accountList}>
-                    {availableAccounts.map((address) => {
-                      const isActive = address === primaryAccount;
-                      const isBusy = switchingAddress === address;
-                      const disableOthers = Boolean(
-                        switchingAddress && switchingAddress !== address,
-                      );
-                      const buttonClasses = [
-                        styles.accountButton,
-                        isActive ? styles.accountButtonActive : null,
-                        isBusy ? styles.accountButtonLoading : null,
-                      ]
-                        .filter(Boolean)
-                        .join(" ");
-                      return (
-                        <li key={address} className={styles.accountListItem}>
-                          <button
-                            type="button"
-                            className={buttonClasses}
-                            onClick={() => {
-                              void handleAccountSelect(address);
-                            }}
-                            disabled={isActive || disableOthers || isBusy}
-                            aria-current={isActive ? "true" : undefined}
-                            aria-label={
-                              isActive
-                                ? `${formatAddress(address)} is the active wallet`
-                                : `Switch to wallet ${formatAddress(address)}`
-                            }
-                          >
-                            <span className={styles.accountAlias}>{formatAddress(address)}</span>
-                            <span className={styles.accountMeta}>
-                              {isBusy ? "Switching..." : isActive ? "Active" : "Switch"}
-                            </span>
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-              </div>
-              <footer className={styles.dropdownFooter}>
-                <button
-                  type="button"
-                  className={styles.dropdownCancel}
-                  onClick={closeAccountDropdown}
-                >
-                  Cancel
-                </button>
-              </footer>
-            </div>
-          </div>,
-          document.body,
-        )
-      : null;
-
   const logoSize = size === 'compact' ? 23 : 28;
   if (actionMode) {
     return (
-      <>
+      <div className={wrapperClasses}>
         <div
           className={heroButtonClasses}
           role="group"
@@ -457,8 +380,9 @@ export default function ZephyrHeroButton({
               onKeyDown={handleSwitchKeyDown}
               disabled={heroButtonDisabled}
               ref={switchButtonRef}
-              aria-haspopup="dialog"
+              aria-haspopup="true"
               aria-expanded={showAccountDropdown}
+              aria-controls={showAccountDropdown ? dropdownPanelId : undefined}
             >
               <span className={styles.iconBadge} aria-hidden>
                 <ZephLogo size={logoSize} />
@@ -505,21 +429,22 @@ export default function ZephyrHeroButton({
           </div>
           <span className="sr-only">{heroStatusAnnouncement}</span>
         </div>
-        {dropdownPortal}
-      </>
+      </div>
     );
   }
 
   return (
-    <>
+    <div ref={wrapperRef} className={wrapperClasses}>
       <button
+        ref={baseButtonRef}
         className={heroButtonClasses}
         onClick={handleClick}
         onMouseEnter={handleHoverActivate}
         onMouseLeave={handleBaseMouseLeave}
         disabled={heroButtonDisabled}
-        aria-haspopup="dialog"
+        aria-haspopup="true"
         aria-expanded={showAccountDropdown}
+        aria-controls={showAccountDropdown ? dropdownPanelId : undefined}
       >
         <span className={styles.iconBadge} aria-hidden>
           <ZephLogo size={logoSize} />
@@ -537,7 +462,80 @@ export default function ZephyrHeroButton({
         </span>
         <span className="sr-only">{heroStatusAnnouncement}</span>
       </button>
-      {dropdownPortal}
-    </>
+      {showAccountDropdown ? (
+        <div className={styles.dropdownContainer}>
+          <div
+            id={dropdownPanelId}
+            ref={dropdownRef}
+            className={styles.dropdownPanel}
+            role="menu"
+            aria-labelledby={dropdownLabelId}
+          >
+            <header className={styles.dropdownHeader}>
+              <h2 id={dropdownLabelId} className={styles.dropdownTitle}>
+                Switch Zephyr Lite Wallet
+              </h2>
+              <p className={styles.dropdownSubtitle}>Choose an address to use for this session.</p>
+            </header>
+            <div className={styles.dropdownBody}>
+              {dropdownError ? (
+                <div className={styles.dropdownError} role="alert">
+                  {dropdownError}
+                </div>
+              ) : null}
+              {availableAccounts.length === 0 ? (
+                <p className={styles.dropdownEmpty}>No Zephyr Lite accounts found.</p>
+              ) : (
+                <ul className={styles.accountList}>
+                  {availableAccounts.map((address) => {
+                    const isActive = address === primaryAccount;
+                    const isBusy = switchingAddress === address;
+                    const disableOthers = Boolean(
+                      switchingAddress && switchingAddress !== address,
+                    );
+                    const buttonClasses = [
+                      styles.accountButton,
+                      isActive ? styles.accountButtonActive : null,
+                      isBusy ? styles.accountButtonLoading : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" ");
+                    return (
+                      <li key={address} className={styles.accountListItem}>
+                        <button
+                          type="button"
+                          className={buttonClasses}
+                          onClick={() => {
+                            void handleAccountSelect(address);
+                          }}
+                          disabled={isActive || disableOthers || isBusy}
+                          aria-current={isActive ? "true" : undefined}
+                          aria-label={
+                            isActive
+                              ? `${formatAddress(address)} is the active wallet`
+                              : `Switch to wallet ${formatAddress(address)}`
+                          }
+                          role="menuitem"
+                        >
+                          <span className={styles.accountAlias}>{formatAddress(address)}</span>
+                          <span className={styles.accountMeta}>
+                            {isBusy ? "Switching..." : isActive ? "Active" : "Switch"}
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+            <footer className={styles.dropdownFooter}>
+              <button type="button" className={styles.dropdownCancel} onClick={closeAccountDropdown}>
+                Cancel
+              </button>
+            </footer>
+          </div>
+        </div>
+      ) : null}
+    </div>
   );
 }
