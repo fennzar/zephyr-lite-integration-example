@@ -33,6 +33,15 @@
   --zl-connected-bg: rgba(56, 189, 113, 0.16);
   --zl-connected-shadow: 0 18px 40px rgba(56, 189, 113, 0.22);
   --zl-connected-foreground: rgba(15, 53, 33, 0.92);
+  --zl-switching-border: rgba(59, 130, 246, 0.52);
+  --zl-switching-bg: rgba(191, 219, 254, 0.35);
+  --zl-switching-shadow: 0 18px 40px rgba(59, 130, 246, 0.25);
+  --zl-switching-foreground: rgba(23, 37, 84, 0.92);
+  --zl-dropdown-card-bg: color-mix(in srgb, rgba(255, 255, 255, 0.94) 88%, rgba(226, 232, 240, 0.55) 12%);
+  --zl-dropdown-card-border: rgba(148, 163, 184, 0.38);
+  --zl-dropdown-card-shadow: rgba(15, 23, 42, 0.16);
+  --zl-dropdown-text-muted: rgba(71, 85, 115, 0.78);
+  --zl-dropdown-divider: rgba(148, 163, 184, 0.26);
   --zl-offline-border: rgba(203, 213, 225, 0.6);
   --zl-offline-bg: rgba(240, 244, 249, 0.82);
   --zl-offline-shadow: 0 14px 34px rgba(148, 163, 184, 0.24);
@@ -41,12 +50,14 @@
   --zl-icon-inner-bg: rgba(28, 24, 57, 0.88);
   --zl-title-color: rgba(32, 38, 59, 0.85);
   --zl-title-color-connected: rgba(24, 128, 67, 0.9);
+  --zl-title-color-switching: rgba(30, 64, 175, 0.9);
   --zl-title-color-offline: rgba(87, 104, 136, 0.85);
   --zl-status-ready-border: var(--status-ready-border);
   --zl-status-connected: var(--status-connected);
   --zl-status-extension: var(--status-extension);
   --zl-status-offline: var(--status-offline);
   --zl-status-line-color: rgba(38, 46, 72, 0.86);
+  --zl-status-line-color-switching: rgba(30, 64, 175, 0.86);
   --zl-status-line-color-offline: rgba(115, 126, 158, 0.85);
   --zl-action-surface: linear-gradient(135deg, rgba(144, 156, 187, 0.16), rgba(110, 120, 160, 0.12));
   --zl-action-border: rgba(167, 178, 210, 0.3);
@@ -58,6 +69,8 @@
   --zl-disconnect-shadow: 0 12px 24px rgba(220, 38, 38, 0.16);
   --zl-disconnect-shadow-hover: 0 16px 32px rgba(220, 38, 38, 0.24);
   --zl-disconnect-foreground: rgba(255, 255, 255, 0.95);
+  --zl-switching-dot: #3b82f6;
+  --zl-switching-dot-shadow: rgba(59, 130, 246, 0.45);
 }
 
 :root[data-theme="dark"] {
@@ -94,6 +107,15 @@
   --zl-connected-bg: rgba(64, 143, 101, 0.32);
   --zl-connected-shadow: 0 22px 46px rgba(10, 25, 19, 0.6);
   --zl-connected-foreground: rgba(226, 252, 239, 0.94);
+  --zl-switching-border: rgba(96, 165, 250, 0.75);
+  --zl-switching-bg: rgba(37, 78, 140, 0.5);
+  --zl-switching-shadow: 0 24px 48px rgba(37, 99, 235, 0.45);
+  --zl-switching-foreground: rgba(226, 241, 255, 0.95);
+  --zl-dropdown-card-bg: rgba(17, 23, 45, 0.82);
+  --zl-dropdown-card-border: rgba(148, 163, 184, 0.24);
+  --zl-dropdown-card-shadow: rgba(2, 6, 23, 0.45);
+  --zl-dropdown-text-muted: rgba(203, 213, 225, 0.72);
+  --zl-dropdown-divider: rgba(148, 163, 184, 0.16);
   --zl-offline-border: rgba(148, 163, 184, 0.35);
   --zl-offline-bg: rgba(30, 34, 52, 0.9);
   --zl-offline-shadow: 0 14px 32px rgba(8, 14, 27, 0.48);
@@ -102,12 +124,14 @@
   --zl-icon-inner-bg: rgba(16, 21, 45, 0.88);
   --zl-title-color: rgba(226, 232, 240, 0.82);
   --zl-title-color-connected: rgba(134, 239, 172, 0.92);
+  --zl-title-color-switching: rgba(191, 219, 254, 0.94);
   --zl-title-color-offline: rgba(199, 210, 254, 0.78);
   --zl-status-ready-border: var(--status-ready-border);
   --zl-status-connected: var(--status-connected);
   --zl-status-extension: var(--status-extension);
   --zl-status-offline: var(--status-offline);
   --zl-status-line-color: rgba(226, 232, 240, 0.82);
+  --zl-status-line-color-switching: rgba(165, 207, 255, 0.9);
   --zl-status-line-color-offline: rgba(203, 213, 225, 0.82);
   --zl-action-surface: linear-gradient(135deg, rgba(30, 41, 59, 0.55), rgba(15, 23, 42, 0.55));
   --zl-action-border: rgba(148, 163, 184, 0.28);
@@ -119,6 +143,8 @@
   --zl-disconnect-shadow: 0 12px 28px rgba(225, 29, 72, 0.32);
   --zl-disconnect-shadow-hover: 0 16px 34px rgba(225, 29, 72, 0.4);
   --zl-disconnect-foreground: rgba(255, 255, 255, 0.95);
+  --zl-switching-dot: #60a5fa;
+  --zl-switching-dot-shadow: rgba(96, 165, 250, 0.55);
 }
 
 * {
@@ -144,6 +170,160 @@ a:hover {
   text-decoration: underline;
 }
 
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-shell__header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  background: color-mix(in srgb, var(--surface) 85%, rgba(255, 255, 255, 0.85) 15%);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+}
+
+.app-shell__brand {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.app-shell__logo {
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+}
+
+.app-shell__nav {
+  display: flex;
+  gap: 18px;
+}
+
+.app-shell__nav-link {
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.7;
+  transition: opacity 0.2s ease;
+}
+
+.app-shell__nav-link:hover,
+.app-shell__nav-link.is-active {
+  opacity: 1;
+}
+
+.app-shell__cta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.app-shell__auto-connect {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.app-shell__auto-checkbox {
+  width: 16px;
+  height: 16px;
+}
+
+.app-shell__main {
+  flex: 1 1 auto;
+  padding: 32px 24px;
+}
+
+.page {
+  display: grid;
+  gap: 18px;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 0;
+}
+
+.page__title {
+  margin: 0;
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+}
+
+.page__lede {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--muted);
+}
+
+.card-grid {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px 20px;
+  box-shadow: var(--shadow-card);
+  display: grid;
+  gap: 10px;
+}
+
+.card__title {
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.card__body {
+  margin: 0;
+}
+
+.card__meta {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.card__list {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+  font-size: 0.92rem;
+}
+
+.card__action {
+  border: none;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  align-self: flex-start;
+  background: var(--action-bg);
+  color: var(--action-fg);
+  box-shadow: var(--action-hover-shadow);
+}
+
+.card__action:hover {
+  filter: brightness(1.05);
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -155,7 +335,7 @@ a:hover {
   border: 0;
 }
 
-main.layout {
+.layout {
   min-height: 100vh;
   display: grid;
   gap: 24px;

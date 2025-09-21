@@ -30,6 +30,15 @@ export function useZephyrConnection() {
   const [pinging, setPinging] = useState(false);
   const [pingResult, setPingResult] = useState<string | null>(null);
   const [isConnected, setIsConnected] = useState(false);
+  const [autoConnectEnabled, setAutoConnectEnabled] = useState<boolean>(() => {
+    if (typeof window === "undefined") return true;
+    try {
+      const stored = window.localStorage.getItem("zephyr:autoConnect");
+      return stored === null ? true : stored === "true";
+    } catch {
+      return true;
+    }
+  });
 
   const [sendForm, setSendForm] = useState<SendFormState>({
     asset: "ZPH",
@@ -41,6 +50,13 @@ export function useZephyrConnection() {
   const [sentTxid, setSentTxid] = useState<string | null>(null);
 
   const zephyr = useMemo(() => createZephyrClient(), []);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      window.localStorage.setItem("zephyr:autoConnect", String(autoConnectEnabled));
+    } catch {}
+  }, [autoConnectEnabled]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -93,6 +109,35 @@ export function useZephyrConnection() {
       console.warn("subscription setup failed", err);
     }
   }, [zephyr]);
+
+  useEffect(() => {
+    if (!autoConnectEnabled || !providerReady || isConnected || connecting) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const response = await zephyr.connect({ autoconnect: true });
+        if (cancelled) return;
+        const addresses: string[] = Array.isArray(response)
+          ? response.filter((item) => typeof item === "string" && item)
+          : typeof response === "string" && response
+          ? [response]
+          : [];
+        if (addresses.length > 0) {
+          setAccounts(addresses);
+          setIsConnected(true);
+          const cid = await zephyr.getChainId().catch(() => null);
+          if (!cancelled) {
+            setChainId(cid || null);
+          }
+        }
+      } catch (err) {
+        console.debug("auto-connect skipped", err);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [autoConnectEnabled, providerReady, isConnected, connecting, zephyr]);
 
   const primaryAccount = useMemo(
     () => (Array.isArray(accounts) && accounts.length ? accounts[0] : null),
@@ -271,6 +316,13 @@ export function useZephyrConnection() {
     }
   }, [providerReady, isConnected, sendForm, zephyr]);
 
+  const enableAutoConnect = useCallback(() => setAutoConnectEnabled(true), []);
+  const disableAutoConnect = useCallback(() => setAutoConnectEnabled(false), []);
+
+  const toggleAutoConnect = useCallback(() => {
+    setAutoConnectEnabled((prev) => !prev);
+  }, []);
+
   const onSwitchAccount = useCallback(
     async (address: string) => {
       if (!address) return;
@@ -371,5 +423,10 @@ export function useZephyrConnection() {
     heroButtonLabel,
     heroButtonDisabled,
     onSwitchAccount,
+    autoConnectEnabled,
+    enableAutoConnect,
+    disableAutoConnect,
+    toggleAutoConnect,
+    setAutoConnectEnabled,
   } as const;
 }

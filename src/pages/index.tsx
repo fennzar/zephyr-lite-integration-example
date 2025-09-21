@@ -1,5 +1,5 @@
 import Head from "next/head";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import { BalancesView } from "@/components/extension/BalancesView";
 import { ConnectionActions } from "@/components/extension/ConnectionActions";
@@ -10,7 +10,7 @@ import ZephyrHeroButton from "@/components/extension/ZephyrHeroButton";
 import ClassicHeroButton from "@/components/extension/ClassicHeroButton";
 import TestButton from "@/components/extension/TestButton";
 import { useThemePreference, type ThemeMode } from "@/hooks/useThemePreference";
-import { useZephyrConnection } from "@/hooks/useZephyrConnection";
+import { useZephyrConnectionContext } from "@/context/ZephyrConnectionContext";
 
 type HeroButtonVariant = "classic" | "zephyr-lite";
 
@@ -18,6 +18,7 @@ export default function Home() {
   const [heroVariant, setHeroVariant] = useState<HeroButtonVariant>("zephyr-lite");
   const { theme, setTheme } = useThemePreference();
 
+  const connection = useZephyrConnectionContext();
   const {
     providerReady,
     extensionDetected,
@@ -48,7 +49,7 @@ export default function Home() {
     heroButtonLabel,
     heroButtonDisabled,
     onSwitchAccount,
-  } = useZephyrConnection();
+  } = connection;
 
   const heroStatus = providerReady
     ? isConnected
@@ -77,6 +78,7 @@ export default function Home() {
         {...heroButtonProps}
         accounts={accounts}
         primaryAccount={primaryAccount}
+        balances={balances}
         onSwitchAccount={onSwitchAccount}
         size={size}
       />
@@ -93,7 +95,7 @@ export default function Home() {
           content="Minimal Next.js example showing how to connect to the Zephyr WXT browser extension from a Next.js site."
         />
       </Head>
-      <main className="layout">
+      <div className="layout">
         <section className="hero">
           <h1>Zephyr Lite Wallet Connect</h1>
           <p>
@@ -114,6 +116,14 @@ export default function Home() {
                 <option value="light">Light</option>
                 <option value="dark">Dark</option>
               </select>
+            </label>
+            <label className="field hero__option-field">
+              <span>Auto connect</span>
+              <input
+                type="checkbox"
+                checked={connection.autoConnectEnabled}
+                onChange={connection.toggleAutoConnect}
+              />
             </label>
           </div>
           <div className="hero__cta">
@@ -162,7 +172,7 @@ export default function Home() {
             onRefresh={refreshBalances}
           />
         </div>
-      </main>
+      </div>
     </>
   );
 }

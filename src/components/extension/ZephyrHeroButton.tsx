@@ -11,11 +11,104 @@ import {
 import { ZephLogo } from "@/components/icons/svgs";
 
 import type { HeroButtonBaseProps, ConnectionState } from "./heroButtonTypes";
+import type { BalancesWithRates } from "@/lib/zephyr-extension-client";
 import styles from "./ZephyrHeroButton.module.css";
+
+type WalletAssetRow = {
+  ticker: string;
+  label: string;
+  amountLabel: string;
+  amountValue: number | null;
+  usdValue: number | null;
+  usdLabel: string | null;
+};
+
+type WalletSummary = {
+  totalUsdValue: number | null;
+  totalUsdLabel: string;
+  assets: WalletAssetRow[];
+  extraAssetCount: number;
+};
+
+const MAX_VISIBLE_ASSETS = 4;
+
+const parseNumeric = (value: unknown): number | null => {
+  if (value === null || value === undefined) return null;
+  if (typeof value === "number") {
+    return Number.isFinite(value) ? value : null;
+  }
+  if (typeof value === "string") {
+    const numeric = Number(value);
+    return Number.isFinite(numeric) ? numeric : null;
+  }
+  return null;
+};
+
+const formatUsd = (value: number | null): string | null => {
+  if (value === null || !Number.isFinite(value)) return null;
+  const absolute = Math.abs(value);
+  const maximumFractionDigits = absolute >= 1000 ? 0 : absolute >= 100 ? 1 : 2;
+  return value.toLocaleString(undefined, {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits,
+  });
+};
+
+const formatTokenAmount = (value: unknown): string => {
+  const numeric = parseNumeric(value);
+  if (numeric === null) {
+    if (typeof value === "string" && value.trim().length > 0) {
+      return value;
+    }
+    return "0";
+  }
+  const absolute = Math.abs(numeric);
+  const maximumFractionDigits = absolute >= 100 ? 2 : absolute >= 1 ? 4 : 6;
+  return numeric.toLocaleString(undefined, {
+    maximumFractionDigits,
+    minimumFractionDigits: 0,
+  });
+};
+
+const buildWalletSummary = (source: BalancesWithRates): WalletSummary => {
+  const assetRows: WalletAssetRow[] = Object.entries(source).map(([ticker, item]) => {
+    const label = (item?.ticker || ticker || "").toUpperCase();
+    const humanAmount = item?.total?.human ?? item?.total?.atomic ?? null;
+    const amountValue = parseNumeric(humanAmount);
+    const amountLabel = formatTokenAmount(humanAmount);
+    const usdValue = parseNumeric(item?.total?.usdValue);
+    return {
+      ticker,
+      label,
+      amountLabel,
+      amountValue,
+      usdValue,
+      usdLabel: null,
+    } satisfies WalletAssetRow;
+  });
+
+  const assetsSorted = assetRows
+    .sort((a, b) => (b.usdValue ?? 0) - (a.usdValue ?? 0))
+    .slice(0, MAX_VISIBLE_ASSETS);
+  const displayAssets = assetsSorted.slice(0, MAX_VISIBLE_ASSETS);
+  const extraAssetCount = Math.max(0, assetRows.length - MAX_VISIBLE_ASSETS);
+
+  const totalUsdValue = assetsSorted.reduce((sum, asset) => sum + (asset.usdValue ?? 0), 0);
+  const totalUsdLabel = formatUsd(totalUsdValue) ?? "—";
+
+  return {
+    totalUsdValue,
+    totalUsdLabel,
+    assets: displayAssets,
+    extraAssetCount,
+  };
+};
 
 export type ZephyrHeroButtonProps = HeroButtonBaseProps & {
   accounts?: string[] | null;
   primaryAccount?: string | null;
+  balances?: BalancesWithRates | null;
   onSwitchAccount?: (address: string) => Promise<void> | void;
 };
 
@@ -27,11 +120,12 @@ export default function ZephyrHeroButton({
   pendingAction,
   heroButtonDisabled,
   heroSubStatus,
-  size = 'tall',
+  size = "tall",
   onConnect,
   onDisconnect,
   accounts,
   primaryAccount,
+  balances,
   onSwitchAccount,
 }: ZephyrHeroButtonProps) {
   const [showActions, setShowActions] = useState(false);
@@ -44,7 +138,6 @@ export default function ZephyrHeroButton({
   const switchButtonRef = useRef<HTMLButtonElement | null>(null);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const baseButtonRef = useRef<HTMLButtonElement | null>(null);
-  const dropdownLabelId = useId();
   const dropdownPanelId = useId();
 
   const connectionState: ConnectionState = isConnected
@@ -57,10 +150,13 @@ export default function ZephyrHeroButton({
 
   const actionMode = isConnected && showActions && !showAccountDropdown;
 
+  const switchingState = isConnected && showAccountDropdown;
+
   const heroButtonClasses = [
     styles.root,
     size === "compact" ? styles.sizeCompact : null,
-    isConnected && !actionMode ? styles.stateConnected : null,
+    switchingState ? styles.stateSwitching : null,
+    !switchingState && isConnected && !actionMode ? styles.stateConnected : null,
     !providerReady ? styles.stateProviderOffline : null,
     actionMode ? styles.modeAction : null,
     transitioningOut && !actionMode ? styles.transitioningOut : null,
@@ -69,10 +165,7 @@ export default function ZephyrHeroButton({
     .filter(Boolean)
     .join(" ");
 
-  const wrapperClasses = [
-    styles.wrapper,
-    showAccountDropdown ? styles.wrapperExpanded : null,
-  ]
+  const wrapperClasses = [styles.wrapper, showAccountDropdown ? styles.wrapperExpanded : null]
     .filter(Boolean)
     .join(" ");
 
@@ -101,9 +194,7 @@ export default function ZephyrHeroButton({
     : "Extension not detected";
 
   const indicatorBusy = connecting;
-  const heroActionDisplay = showAccountDropdown
-    ? "SWITCHING…"
-    : `${heroActionLabel.toUpperCase()}`;
+  const heroActionDisplay = showAccountDropdown ? "SWITCHING…" : `${heroActionLabel.toUpperCase()}`;
 
   const dotStateClass: Record<ConnectionState, string> = {
     connected: styles.statusDotConnected,
@@ -112,17 +203,26 @@ export default function ZephyrHeroButton({
     offline: styles.statusDotOffline,
   };
 
+  const walletSummaries = useMemo(() => {
+    const map = new Map<string, WalletSummary>();
+    if (primaryAccount && balances) {
+      map.set(primaryAccount, buildWalletSummary(balances));
+    }
+    return map;
+  }, [balances, primaryAccount]);
+
   const zephyrDotClasses = [
     styles.statusDot,
-    dotStateClass[connectionState],
+    switchingState ? styles.statusDotSwitching : dotStateClass[connectionState],
     indicatorBusy ? styles.statusDotBusy : null,
   ]
     .filter(Boolean)
     .join(" ");
 
-  const heroStatusAnnouncement = actionMode || showAccountDropdown
-    ? "Switch wallet mode. Activate the red button to disconnect or click the main area to choose another wallet."
-    : `Connection status: ${heroConnectionDescriptor}. Next action: ${heroActionLabel}.`;
+  const heroStatusAnnouncement =
+    actionMode || showAccountDropdown
+      ? "Switch wallet mode. Activate the red button to disconnect or click the main area to choose another wallet."
+      : `Connection status: ${heroConnectionDescriptor}. Next action: ${heroActionLabel}.`;
 
   const heroTitleText = showAccountDropdown ? "Switching..." : "Zephyr Lite";
 
@@ -212,6 +312,8 @@ export default function ZephyrHeroButton({
     setShowAccountDropdown(false);
     setDropdownError(null);
     setSwitchingAddress(null);
+    setShowActions(false);
+    setTransitioningOut(false);
     baseButtonRef.current?.focus();
   };
 
@@ -358,11 +460,11 @@ export default function ZephyrHeroButton({
     if (!showAccountDropdown) return;
     const dropdown = dropdownRef.current;
     if (!dropdown) return;
-    const focusTarget = dropdown.querySelector<HTMLElement>('button:not([disabled])');
+    const focusTarget = dropdown.querySelector<HTMLElement>("button:not([disabled])");
     focusTarget?.focus();
   }, [showAccountDropdown, availableAccounts.length]);
 
-  const logoSize = size === 'compact' ? 23 : 28;
+  const logoSize = size === "compact" ? 23 : 28;
   if (actionMode) {
     return (
       <div className={wrapperClasses}>
@@ -390,12 +492,7 @@ export default function ZephyrHeroButton({
               <span className={styles.actionLabel}>
                 <span className={styles.actionLabelText}>Switch wallet</span>
                 <span aria-hidden className={styles.actionChevron}>
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 640 640"
-                    fill="currentColor"
-                    focusable="false"
-                  >
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" fill="currentColor" focusable="false">
                     <path d="M297.4 470.6C309.9 483.1 330.2 483.1 342.7 470.6L534.7 278.6C547.2 266.1 547.2 245.8 534.7 233.3C522.2 220.8 501.9 220.8 489.4 233.3L320 402.7L150.6 233.4C138.1 220.9 117.8 220.9 105.3 233.4C92.8 245.9 92.8 266.2 105.3 278.7L297.3 470.7z" />
                   </svg>
                 </span>
@@ -469,14 +566,8 @@ export default function ZephyrHeroButton({
             ref={dropdownRef}
             className={styles.dropdownPanel}
             role="menu"
-            aria-labelledby={dropdownLabelId}
+            aria-labelledby={undefined}
           >
-            <header className={styles.dropdownHeader}>
-              <h2 id={dropdownLabelId} className={styles.dropdownTitle}>
-                Switch Zephyr Lite Wallet
-              </h2>
-              <p className={styles.dropdownSubtitle}>Choose an address to use for this session.</p>
-            </header>
             <div className={styles.dropdownBody}>
               {dropdownError ? (
                 <div className={styles.dropdownError} role="alert">
@@ -490,9 +581,7 @@ export default function ZephyrHeroButton({
                   {availableAccounts.map((address) => {
                     const isActive = address === primaryAccount;
                     const isBusy = switchingAddress === address;
-                    const disableOthers = Boolean(
-                      switchingAddress && switchingAddress !== address,
-                    );
+                    const disableOthers = Boolean(switchingAddress && switchingAddress !== address);
                     const buttonClasses = [
                       styles.accountButton,
                       isActive ? styles.accountButtonActive : null,
@@ -500,6 +589,10 @@ export default function ZephyrHeroButton({
                     ]
                       .filter(Boolean)
                       .join(" ");
+                    const summary = walletSummaries.get(address);
+                    const assetRows = summary?.assets ?? [];
+                    const totalUsdLabel = summary?.totalUsdLabel ?? "—";
+
                     return (
                       <li key={address} className={styles.accountListItem}>
                         <button
@@ -517,10 +610,27 @@ export default function ZephyrHeroButton({
                           }
                           role="menuitem"
                         >
-                          <span className={styles.accountAlias}>{formatAddress(address)}</span>
-                          <span className={styles.accountMeta}>
-                            {isBusy ? "Switching..." : isActive ? "Active" : "Switch"}
-                          </span>
+                          <div className={styles.accountHeader}>
+                            <span className={styles.accountAlias}>{formatAddress(address)}</span>
+                            <span className={styles.accountTotalValue}>{totalUsdLabel}</span>
+                          </div>
+                          <div className={styles.assetTable}>
+                            {assetRows.length > 0 ? (
+                              <>
+                                <div className={styles.assetGrid}>
+                                  {assetRows.map((asset) => (
+                                    <div key={asset.ticker} className={styles.assetCell}>
+                                      {asset.amountLabel} {asset.label}
+                                    </div>
+                                  ))}
+                                </div>
+                              </>
+                            ) : (
+                              <div className={styles.assetEmpty}>
+                                {isActive ? "No balances reported" : "Balances will appear after switching"}
+                              </div>
+                            )}
+                          </div>
                         </button>
                       </li>
                     );
@@ -528,11 +638,6 @@ export default function ZephyrHeroButton({
                 </ul>
               )}
             </div>
-            <footer className={styles.dropdownFooter}>
-              <button type="button" className={styles.dropdownCancel} onClick={closeAccountDropdown}>
-                Cancel
-              </button>
-            </footer>
           </div>
         </div>
       ) : null}

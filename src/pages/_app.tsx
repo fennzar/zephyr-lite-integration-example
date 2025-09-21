@@ -2,6 +2,15 @@ import type { AppProps } from 'next/app';
 
 import '@/styles/globals.css';
 
+import AppLayout from "@/components/layout/AppLayout";
+import { ZephyrConnectionProvider } from "@/context/ZephyrConnectionContext";
+
 export default function App({ Component, pageProps }: AppProps) {
-  return <Component {...pageProps} />;
+  return (
+    <ZephyrConnectionProvider>
+      <AppLayout>
+        <Component {...pageProps} />
+      </AppLayout>
+    </ZephyrConnectionProvider>
+  );
 }

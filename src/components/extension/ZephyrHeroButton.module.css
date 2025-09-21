@@ -16,7 +16,7 @@
   padding: 12px 12px 12px 12px;
   width: 260px;
   max-width: 260px;
-  border-radius: 12px;
+  border-radius: 14px;
   border: 1px solid var(--zl-surface-border);
   background: var(--zl-surface-bg);
   color: var(--zl-foreground);
@@ -49,6 +49,12 @@
   transform: translateY(-1px);
 }
 
+.stateSwitching.forceHover {
+  border-color: var(--zl-switching-border);
+  background: var(--zl-switching-bg);
+  box-shadow: var(--zl-switching-shadow);
+}
+
 .root:active:not(:disabled) {
   transform: translateY(0);
 }
@@ -73,6 +79,13 @@
   background: var(--zl-connected-bg);
   box-shadow: var(--zl-connected-shadow);
   color: var(--zl-connected-foreground);
+}
+
+.stateSwitching {
+  border-color: var(--zl-switching-border);
+  background: var(--zl-switching-bg);
+  box-shadow: var(--zl-switching-shadow);
+  color: var(--zl-switching-foreground);
 }
 
 .stateProviderOffline {
@@ -176,6 +189,10 @@
   color: var(--zl-title-color-connected);
 }
 
+.stateSwitching .title {
+  color: var(--zl-title-color-switching);
+}
+
 .stateProviderOffline .title {
   color: var(--zl-title-color-offline);
 }
@@ -196,6 +213,11 @@
 
 .stateProviderOffline .statusLine {
   color: var(--zl-status-line-color-offline);
+}
+
+.stateSwitching .statusLine,
+.stateSwitching .statusText {
+  color: var(--zl-status-line-color-switching);
 }
 
 .sizeCompact .statusLine {
@@ -240,6 +262,11 @@
 .statusDotExtension {
   background: var(--zl-status-extension);
   box-shadow: 0 0 8px rgba(250, 204, 21, 0.35);
+}
+
+.statusDotSwitching {
+  background: var(--zl-switching-dot);
+  box-shadow: 0 0 10px var(--zl-switching-dot-shadow);
 }
 
 .statusDotOffline {
@@ -514,17 +541,15 @@
 .dropdownPanel {
   pointer-events: auto;
   position: relative;
-  width: 100%;
+  width: 320px;
+  min-width: 320px;
+  max-width: 320px;
   max-height: 360px;
   display: flex;
   flex-direction: column;
   border-radius: 18px;
   border: 1px solid color-mix(in srgb, rgba(255, 255, 255, 0.58) 35%, rgba(255, 255, 255, 0) 65%);
-  background: color-mix(
-    in srgb,
-    rgba(21, 24, 55, 0.92) 76%,
-    rgba(64, 73, 120, 0.92) 24%
-  );
+  background: color-mix(in srgb, rgba(21, 24, 55, 0.92) 76%, rgba(64, 73, 120, 0.92) 24%);
   box-shadow: 0 22px 46px rgba(12, 14, 36, 0.55);
   backdrop-filter: blur(22px);
   overflow: hidden;
@@ -532,32 +557,11 @@
   animation: contentIn 180ms ease-out forwards;
 }
 
-.dropdownHeader {
-  padding: 20px 22px 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.dropdownTitle {
-  font-size: 1rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.92);
-  margin: 0;
-}
-
-.dropdownSubtitle {
-  margin: 0;
-  font-size: 0.86rem;
-  color: rgba(255, 255, 255, 0.65);
-}
-
 .dropdownBody {
-  padding: 0 22px 18px;
+  padding: 12px 12px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
   overflow-y: auto;
 }
 
@@ -583,7 +587,7 @@
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .accountListItem {
@@ -591,107 +595,119 @@
 }
 
 .accountButton {
+  position: relative;
   width: 100%;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: color-mix(in srgb, rgba(35, 38, 82, 0.68) 80%, rgba(23, 25, 56, 0.94) 20%);
-  color: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--zl-dropdown-card-border);
+  background: var(--zl-dropdown-card-bg);
+  color: var(--zl-foreground);
   border-radius: 14px;
-  padding: 14px 18px;
+  padding: 12px 14px;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  font-size: 0.95rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
   cursor: pointer;
-  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease,
-    background 0.16s ease;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03);
 }
 
-.accountButton:hover,
+.accountButton:hover:not(:disabled),
 .accountButton:focus-visible {
   transform: translateY(-1px);
-  box-shadow: 0 16px 28px rgba(10, 12, 32, 0.45);
-  border-color: rgba(255, 255, 255, 0.32);
+  border-color: var(--zl-switching-border);
+  box-shadow: 0 14px 24px var(--zl-dropdown-card-shadow);
   outline: none;
 }
 
 .accountButton:disabled {
-  cursor: not-allowed;
-  opacity: 0.7;
-  transform: none;
-  box-shadow: none;
+  cursor: default;
 }
 
 .accountButtonActive {
-  border-color: rgba(94, 234, 212, 0.68);
-  box-shadow: 0 12px 26px rgba(45, 212, 191, 0.38);
-  background: color-mix(in srgb, rgba(17, 24, 39, 0.94) 70%, rgba(45, 212, 191, 0.38) 30%);
+  border-color: var(--zl-switching-border);
+  box-shadow: 0 16px 30px rgba(59, 130, 246, 0.25);
+  background: color-mix(in srgb, var(--zl-switching-bg) 55%, var(--zl-dropdown-card-bg) 45%);
 }
 
 .accountButtonLoading {
   position: relative;
-  color: rgba(255, 255, 255, 0.82);
 }
 
 .accountButtonLoading::after {
   content: "";
   position: absolute;
-  right: 18px;
-  top: 50%;
-  width: 16px;
-  height: 16px;
+  right: 14px;
+  top: 14px;
+  width: 14px;
+  height: 14px;
   border-radius: 999px;
-  border: 2px solid rgba(255, 255, 255, 0.32);
-  border-top-color: rgba(255, 255, 255, 0.92);
+  border: 2px solid color-mix(in srgb, var(--zl-dropdown-text-muted) 65%, rgba(255, 255, 255, 0.45) 35%);
+  border-top-color: var(--zl-switching-border);
   animation: spin 0.9s linear infinite;
-  transform: translateY(-50%);
+}
+
+.accountHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
 }
 
 .accountAlias {
-  flex: 1 1 auto;
-  text-align: left;
-  letter-spacing: 0.08em;
-}
-
-.accountMeta {
-  font-size: 0.82rem;
-  letter-spacing: 0.12em;
-  color: rgba(255, 255, 255, 0.62);
-  text-transform: uppercase;
-}
-
-.dropdownFooter {
-  margin-top: 6px;
-  padding: 14px 22px 18px;
-  display: flex;
-  justify-content: flex-end;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.dropdownCancel {
-  border: none;
-  border-radius: 999px;
-  padding: 9px 20px;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
+  font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+  color: var(--zl-title-color);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.accountTotalValue {
+  font-size: 0.88rem;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.72);
-  background: rgba(255, 255, 255, 0.1);
-  cursor: pointer;
-  transition: background 0.16s ease, transform 0.16s ease, color 0.16s ease;
+  color: var(--zl-switching-foreground);
+  font-variant-numeric: tabular-nums;
 }
 
-.dropdownCancel:hover,
-.dropdownCancel:focus-visible {
-  background: rgba(255, 255, 255, 0.18);
-  color: rgba(255, 255, 255, 0.9);
-  transform: translateY(-1px);
-  outline: none;
+.assetTable {
+  border: 1px solid var(--zl-dropdown-divider);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: color-mix(in srgb, var(--zl-dropdown-card-bg) 86%, rgba(148, 163, 184, 0.18) 14%);
 }
 
-.dropdownCancel:active {
-  transform: translateY(0);
+.assetGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 8px;
+}
+
+.assetCell {
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--zl-foreground);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.assetMore {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--zl-dropdown-text-muted);
+  text-align: center;
+}
+
+.assetEmpty {
+  font-size: 0.74rem;
+  color: var(--zl-dropdown-text-muted);
+  text-align: center;
+  padding: 4px 0;
 }
