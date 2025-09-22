@@ -11,10 +11,9 @@ export function HistoryFeed({ history }: HistoryFeedProps) {
     return (
       <section className="section">
         <div>
-          <h2>History (head)</h2>
-          <p className="note">The latest items published by the extension&apos;s history feed.</p>
+          <h2>History</h2>
+          <p className="note">No transactions yet. Connect the wallet and open the extension popup.</p>
         </div>
-        <p className="note">No history yet. Connect the wallet and open the extension popup.</p>
       </section>
     );
   }
@@ -22,8 +21,8 @@ export function HistoryFeed({ history }: HistoryFeedProps) {
   return (
     <section className="section">
       <div>
-        <h2>History (head)</h2>
-        <p className="note">The latest items published by the extension&apos;s history feed.</p>
+        <h2>History</h2>
+        <p className="note">Most recent transactions synced from the Zephyr Lite extension.</p>
       </div>
       <div className="grid-table">
         {history.map((tx: any) => (

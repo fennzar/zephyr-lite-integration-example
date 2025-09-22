@@ -4,7 +4,7 @@ import { HistoryFeed } from "@/components/extension/HistoryFeed";
 import { useZephyrConnectionContext } from "@/context/ZephyrConnectionContext";
 
 export default function ActivityPage() {
-  const { histHead, isConnected, refreshBalances, pingResult } = useZephyrConnectionContext();
+  const { historyEntries, isConnected, refreshBalances, refreshHistory, pingResult } = useZephyrConnectionContext();
 
   return (
     <>
@@ -21,16 +21,22 @@ export default function ActivityPage() {
           <div className="card__title">Connection health</div>
           <p className="card__body">{isConnected ? "Wallet connected" : "Not connected"}</p>
           {pingResult ? <p className="card__meta">Last ping: {pingResult}</p> : null}
-          <button type="button" className="card__action" onClick={() => refreshBalances()}>
+          <button
+            type="button"
+            className="card__action"
+            onClick={() => {
+              refreshBalances();
+              refreshHistory();
+            }}
+          >
             Refresh balances &amp; history
           </button>
         </div>
         <div className="card">
           <h2 className="card__title">Transfer history</h2>
-          <HistoryFeed history={histHead} />
+          <HistoryFeed history={historyEntries} />
         </div>
       </div>
     </>
   );
 }
-

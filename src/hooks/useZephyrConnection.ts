@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { assetLabel } from "@/lib/assetUtils";
 import type { BalanceRow } from "@/components/extension/BalancesView";
-import { createZephyrClient } from "zephyr-extension-client";
+import { createZephyrClient, type ConnectResponse } from "zephyr-extension-client";
 import type {
   BalancesWithRates,
   NormalizedTx,
@@ -25,7 +25,7 @@ export function useZephyrConnection() {
   const [chainId, setChainId] = useState<string | null>(null);
   const [accounts, setAccounts] = useState<string[] | null>(null);
   const [balances, setBalances] = useState<BalancesWithRates | null>(null);
-  const [histHead, setHistHead] = useState<NormalizedTxWithRates[] | NormalizedTx[] | null>(null);
+  const [historyEntries, setHistoryEntries] = useState<NormalizedTxWithRates[] | NormalizedTx[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pinging, setPinging] = useState(false);
   const [pingResult, setPingResult] = useState<string | null>(null);
@@ -80,18 +80,25 @@ export function useZephyrConnection() {
 
   useEffect(() => {
     try {
-      const offState = (zephyr as any).onState?.((state: any) => {
+      const handleState = (state: any) => {
         try {
           const acctArr = Array.isArray(state?.accounts) ? (state.accounts as string[]) : [];
           setIsConnected(acctArr.length > 0);
           if (acctArr.length > 0) setAccounts(acctArr);
+          if (state?.chainId) setChainId(String(state.chainId));
           if (state?.balancesWithRates) setBalances(state.balancesWithRates);
         } catch (err) {
           console.warn("state subscription error", err);
         }
-      });
+      };
+      const offState = (zephyr as any).onState?.(handleState);
       const offHistory = (zephyr as any).onHistory?.((payload: HistoryPayload) => {
-        setHistHead(payload?.head ?? null);
+        const entries = Array.isArray((payload as any)?.items)
+          ? (payload as any).items
+          : Array.isArray(payload?.head)
+          ? payload.head
+          : null;
+        if (entries) setHistoryEntries(entries);
       });
       return () => {
         try {
@@ -117,13 +124,8 @@ export function useZephyrConnection() {
       try {
         const response = await zephyr.connect({ autoconnect: true });
         if (cancelled) return;
-        const addresses: string[] = Array.isArray(response)
-          ? response.filter((item) => typeof item === "string" && item)
-          : typeof response === "string" && response
-          ? [response]
-          : [];
-        if (addresses.length > 0) {
-          setAccounts(addresses);
+        if (response.ok && response.address) {
+          setAccounts([response.address]);
           setIsConnected(true);
           const cid = await zephyr.getChainId().catch(() => null);
           if (!cancelled) {
@@ -138,6 +140,27 @@ export function useZephyrConnection() {
       cancelled = true;
     };
   }, [autoConnectEnabled, providerReady, isConnected, connecting, zephyr]);
+
+  const refreshHistory = useCallback(async () => {
+    if (!isConnected) {
+      setHistoryEntries(null);
+      return;
+    }
+    try {
+      const page = await zephyr.getHistory().catch(() => null);
+      setHistoryEntries(Array.isArray(page?.items) ? page.items : null);
+    } catch (err) {
+      console.debug("history fetch failed", err);
+    }
+  }, [isConnected, zephyr]);
+
+  useEffect(() => {
+    if (!isConnected) {
+      setHistoryEntries(null);
+      return;
+    }
+    void refreshHistory();
+  }, [isConnected, refreshHistory]);
 
   const primaryAccount = useMemo(
     () => (Array.isArray(accounts) && accounts.length ? accounts[0] : null),
@@ -154,15 +177,24 @@ export function useZephyrConnection() {
     setPendingAction("connect");
     setConnecting(true);
     try {
-      let addresses: string[] = [];
       try {
-        if (typeof (zephyr as any).connect === "function") {
-          const response = await (zephyr as any).connect();
-          if (Array.isArray(response)) {
-            addresses = response.filter((item) => typeof item === "string" && item);
-          } else if (typeof response === "string" && response) {
-            addresses = [response];
-          }
+        const response: ConnectResponse = await zephyr.connect({ autoconnect: false });
+        if (response.ok && response.address) {
+          setAccounts([response.address]);
+          setIsConnected(true);
+        } else if (!response.ok) {
+          setIsConnected(false);
+          const reason = response.reason ? `(${response.reason})` : "";
+          setError((response.message || "Connection cancelled").concat(reason ? ` ${reason}` : ""));
+          setConnecting(false);
+          setPendingAction(null);
+          return;
+        } else {
+          setIsConnected(false);
+          setError("Connection cancelled");
+          setConnecting(false);
+          setPendingAction(null);
+          return;
         }
       } catch (err: any) {
         const msg = err?.message || String(err ?? "");
@@ -170,47 +202,6 @@ export function useZephyrConnection() {
         setIsConnected(false);
         setConnecting(false);
         return;
-      }
-
-      if (addresses.length > 0) {
-        setAccounts(addresses);
-        setIsConnected(true);
-      } else {
-        const selected = await new Promise<string[] | null>((resolve) => {
-          let off: (() => void) | null = null;
-          const timer = setTimeout(() => {
-            try {
-              off && off();
-            } catch (err) {
-              console.warn("wallet selection timeout cleanup failed", err);
-            }
-            resolve(null);
-          }, 120000);
-          try {
-            const unsub = (zephyr as any).onState?.((state: any) => {
-              const acctArr = Array.isArray(state?.accounts) ? (state.accounts as string[]) : [];
-              if (acctArr.length > 0) {
-                clearTimeout(timer);
-                try {
-                  unsub && unsub();
-                } catch (err) {
-                  console.warn("wallet selection unsubscribe failed", err);
-                }
-                resolve(acctArr);
-              }
-            });
-            off = unsub || null;
-          } catch (err) {
-            console.warn("wallet selection subscription failed", err);
-          }
-        });
-        if (selected && selected.length > 0) {
-          setAccounts(selected);
-          setIsConnected(true);
-        } else {
-          setIsConnected(false);
-          setError("Timed out waiting for wallet selection (2 min)");
-        }
       }
 
       try {
@@ -240,7 +231,7 @@ export function useZephyrConnection() {
       setBalances(null);
       setChainId(null);
       setIsConnected(false);
-      setHistHead(null);
+      setHistoryEntries(null);
     } catch (err: any) {
       setError(err?.message || String(err));
     } finally {
@@ -402,7 +393,7 @@ export function useZephyrConnection() {
     chainId,
     accounts,
     balances,
-    histHead,
+    historyEntries,
     error,
     pinging,
     pingResult,
@@ -428,5 +419,6 @@ export function useZephyrConnection() {
     disableAutoConnect,
     toggleAutoConnect,
     setAutoConnectEnabled,
+    refreshHistory,
   } as const;
 }

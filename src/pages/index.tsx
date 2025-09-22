@@ -28,7 +28,7 @@ export default function Home() {
     chainId,
     accounts,
     balances,
-    histHead,
+    historyEntries,
     error,
     pinging,
     pingResult,
@@ -163,7 +163,7 @@ export default function Home() {
             onChangeAmount={(value) => updateSendForm({ amount: value })}
             onSend={onSend}
           />
-          <HistoryFeed history={histHead} />
+          <HistoryFeed history={historyEntries} />
           <BalancesView
             providerReady={providerReady}
             isConnected={isConnected}

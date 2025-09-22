@@ -1,6 +1,5 @@
 /**
- * Minimal client for the Zephyr browser extension.
- * Mirrors the API from the WXT project so this example can run without publishing the package yet.
+ * Lightweight client mirroring the Zephyr Lite extension client implementation.
  */
 
 export type BalanceAmount = {
@@ -25,7 +24,7 @@ export type AssetType = string;
 
 export type NormalizedTx = {
   id: string;
-  direction?: "in" | "out" | "self" | "mixed";
+  direction?: 'in' | 'out' | 'self' | 'mixed';
   status?: string;
   netByAsset?: Record<string, BalanceAmount | string>;
   fee?: BalanceAmount | null;
@@ -35,132 +34,134 @@ export type NormalizedTx = {
 export type NormalizedTxWithRates = NormalizedTx & { rates?: Rates };
 export type HistoryCursor = unknown;
 export type HistoryPage = {
-  head: (NormalizedTx | NormalizedTxWithRates)[];
+  items: (NormalizedTx | NormalizedTxWithRates)[];
   nextCursor?: HistoryCursor | null;
 };
 
+export type ConnectOptions = {
+  autoconnect?: boolean;
+};
+
+export type ConnectFailureReason =
+  | 'locked'
+  | 'wallet_mismatch'
+  | 'context_missing'
+  | 'not_approved'
+  | 'unknown_origin'
+  | 'internal';
+
+export type ConnectResponse =
+  | { ok: true; address: string; autoconnect: boolean; walletId?: string }
+  | { ok: false; autoconnect: boolean; reason: ConnectFailureReason; message?: string };
+
 type ZephyrProvider = {
-  request: (args: { method: string; params?: unknown }) => Promise<unknown>;
+  request: (args: { method: string; params?: any }) => Promise<any>;
   on?: (event: string, handler: (...args: unknown[]) => void) => void;
   removeListener?: (event: string, handler: (...args: unknown[]) => void) => void;
 };
 
 function getProvider(): ZephyrProvider {
-  if (typeof window === "undefined") {
-    throw new Error("Zephyr provider not available");
+  const w = typeof window !== 'undefined' ? (window as any) : undefined;
+  if (!w || !w.zephyr || typeof w.zephyr.request !== 'function') {
+    throw new Error('Zephyr provider not available');
   }
-  const provider = (window as any).zephyr as ZephyrProvider | undefined;
-  if (!provider || typeof provider.request !== "function") {
-    throw new Error("Zephyr provider not available");
-  }
-  return provider;
+  return w.zephyr as ZephyrProvider;
 }
 
-async function request<T>(method: string, params?: unknown): Promise<T> {
+async function request<T>(method: string, params?: any): Promise<T> {
   const provider = getProvider();
   return provider.request({ method, params }) as Promise<T>;
 }
 
 export function createZephyrClient() {
   return {
-    async connect(options?: { autoconnect?: boolean }): Promise<string> {
+    async connect(options?: ConnectOptions): Promise<ConnectResponse> {
       try {
         try {
-          console.log("[zephyr:client] request zephyr_connect | autoconnect:", options?.autoconnect);
+          console.log('[zephyr:client] request zephyr_connect', { options });
         } catch {}
-        const params = options && options.autoconnect ? { autoconnect: true } : undefined;
-        const addr = await request<string>("zephyr_connect", params);
+        const autoconnectFlag = typeof options?.autoconnect === 'boolean' ? options.autoconnect : undefined;
+        const payload =
+          autoconnectFlag !== undefined
+            ? { autoconnect: autoconnectFlag }
+            : options && Object.keys(options).length > 0
+            ? options
+            : undefined;
+        const resp = await request<ConnectResponse | string>('zephyr_connect', payload);
+        const normalized: ConnectResponse =
+          typeof resp === 'string'
+            ? { ok: true, address: resp, autoconnect: !!autoconnectFlag }
+            : resp && typeof resp === 'object' && 'ok' in resp
+            ? (resp as ConnectResponse)
+            : { ok: true, address: String(resp ?? ''), autoconnect: !!autoconnectFlag };
         try {
-          console.log("[zephyr:client] zephyr_connect result", { hasAddr: !!addr });
+          console.log('[zephyr:client] zephyr_connect result', normalized);
         } catch {}
-        return typeof addr === "string" ? addr : "";
+        return normalized;
       } catch (err: any) {
         try {
-          console.warn("[zephyr:client] zephyr_connect error", err?.message || String(err));
+          console.warn('[zephyr:client] zephyr_connect error', err?.message || String(err));
         } catch {}
-        throw new Error(err?.message || "Connect failed");
+        throw new Error(err?.message || 'Connect failed');
       }
     },
     async ping(): Promise<boolean> {
       try {
-        await request<string>("zephyr_ping");
+        await request<string>('zephyr_ping');
         return true;
       } catch {
         return false;
       }
     },
     getChainId(): Promise<string> {
-      return request<string>("zephyr_chainId");
+      return request<string>('zephyr_chainId');
     },
     getAccounts(): Promise<string[]> {
-      return request<string[]>("zephyr_requestAccounts");
+      return request<string[]>('zephyr_requestAccounts');
     },
     disconnect(): Promise<boolean> {
-      return request<boolean>("zephyr_disconnect");
+      return request<boolean>('zephyr_disconnect');
     },
     getBalances(): Promise<Balances | null> {
-      return request<Balances | null>("zephyr_getBalances");
+      return request<Balances | null>('zephyr_getBalances');
     },
     getBalancesWithRates(): Promise<BalancesWithRates | null> {
-      return request<BalancesWithRates | null>("zephyr_getBalancesWithRates");
+      return request<BalancesWithRates | null>('zephyr_getBalancesWithRates');
     },
-    sendTransfer(params: {
-      asset: AssetType;
-      to: string;
-      amountAtomic?: string;
-      amount?: string;
-      accountIndex?: number;
-    }): Promise<string> {
-      return request<string>("zephyr_sendTransfer", params);
+    getHistory(): Promise<HistoryPage> {
+      return request<HistoryPage>('zephyr_getHistory');
+    },
+    sendTransfer(params: { asset: AssetType; to: string; amountAtomic?: string; amount?: string; accountIndex?: number }): Promise<string> {
+      return request<string>('zephyr_sendTransfer', params);
     },
     async switchAccount(address: string): Promise<void> {
-      if (!address) {
-        throw new Error("Address required");
-      }
+      if (!address) throw new Error('Address required');
       try {
-        await request<void>("zephyr_switchAccount", { address });
+        await request<void>('zephyr_switchAccount', { address });
       } catch (err: any) {
         try {
-          console.warn("[zephyr:client] zephyr_switchAccount error", err?.message || String(err));
+          console.warn('[zephyr:client] zephyr_switchAccount error', err?.message || String(err));
         } catch {}
-        throw new Error(err?.message || "Switch account failed");
+        throw new Error(err?.message || 'Switch account failed');
       }
     },
     onState(handler: (payload: unknown) => void): () => void {
-      if (typeof window === "undefined") throw new Error("Zephyr provider not available");
-      const provider = (window as any).zephyr as ZephyrProvider | undefined;
-      if (!provider || typeof provider.on !== "function") {
-        throw new Error("Zephyr provider not available");
-      }
-      provider.on("state", handler);
+      const w = typeof window !== 'undefined' ? (window as any) : undefined;
+      if (!w || !w.zephyr || typeof w.zephyr.on !== 'function') throw new Error('Zephyr provider not available');
+      w.zephyr.on('state', handler);
       return () => {
         try {
-          provider.removeListener?.("state", handler);
+          w.zephyr.removeListener?.('state', handler);
         } catch {}
       };
     },
-    onHistory(
-      handler: (payload: {
-        head?: (NormalizedTx | NormalizedTxWithRates)[] | null;
-        nextCursor?: HistoryCursor | null;
-      }) => void
-    ): () => void {
-      if (typeof window === "undefined") throw new Error("Zephyr provider not available");
-      const provider = (window as any).zephyr as ZephyrProvider | undefined;
-      if (!provider || typeof provider.on !== "function") {
-        throw new Error("Zephyr provider not available");
-      }
-      const wrapped = (...args: unknown[]) => {
-        const payload = (args[0] ?? {}) as {
-          head?: (NormalizedTx | NormalizedTxWithRates)[] | null;
-          nextCursor?: HistoryCursor | null;
-        };
-        handler(payload);
-      };
-      provider.on("history", wrapped);
+    onHistory(handler: (payload: { head?: (NormalizedTx | NormalizedTxWithRates)[] | null; nextCursor?: HistoryCursor | null }) => void): () => void {
+      const w = typeof window !== 'undefined' ? (window as any) : undefined;
+      if (!w || !w.zephyr || typeof w.zephyr.on !== 'function') throw new Error('Zephyr provider not available');
+      w.zephyr.on('history', handler);
       return () => {
         try {
-          provider.removeListener?.("history", wrapped);
+          w.zephyr.removeListener?.('history', handler);
         } catch {}
       };
     },
