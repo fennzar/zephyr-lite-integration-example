@@ -11,7 +11,7 @@ import {
 import { ZephLogo } from "@/components/icons/svgs";
 
 import type { HeroButtonBaseProps, ConnectionState } from "./heroButtonTypes";
-import type { BalancesWithRates } from "@/lib/zephyr-extension-client";
+import type { BalancesWithRates } from "zephyr-lite-client";
 import styles from "./ZephyrHeroButton.module.css";
 
 type WalletAssetRow = {
@@ -147,6 +147,17 @@ export default function ZephyrHeroButton({
     : extensionDetected
     ? "extension"
     : "offline";
+
+  const availableAccounts = useMemo(() => {
+    if (!accounts || !Array.isArray(accounts)) return [] as string[];
+    const unique: string[] = [];
+    for (const address of accounts) {
+      if (typeof address === "string" && address.length > 0 && !unique.includes(address)) {
+        unique.push(address);
+      }
+    }
+    return unique;
+  }, [accounts]);
 
   const actionMode = isConnected && showActions && !showAccountDropdown;
 
@@ -390,17 +401,6 @@ export default function ZephyrHeroButton({
       triggerDisconnect();
     }
   };
-
-  const availableAccounts = useMemo(() => {
-    if (!accounts || !Array.isArray(accounts)) return [] as string[];
-    const unique: string[] = [];
-    for (const address of accounts) {
-      if (typeof address === "string" && address.length > 0 && !unique.includes(address)) {
-        unique.push(address);
-      }
-    }
-    return unique;
-  }, [accounts]);
 
   const formatAddress = (address: string) => {
     if (!address) return "";

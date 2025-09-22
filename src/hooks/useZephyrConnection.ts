@@ -2,14 +2,18 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { assetLabel } from "@/lib/assetUtils";
 import type { BalanceRow } from "@/components/extension/BalancesView";
-import { createZephyrClient, type ConnectResponse } from "zephyr-extension-client";
+import { createZephyrClient, type ConnectResponse } from "zephyr-lite-client";
 import type {
   BalancesWithRates,
   NormalizedTx,
   NormalizedTxWithRates,
-} from "zephyr-extension-client";
+  HistoryCursor,
+} from "zephyr-lite-client";
 
-type HistoryPayload = { head?: (NormalizedTx | NormalizedTxWithRates)[] | null; nextCursor?: unknown };
+type HistoryPayload = {
+  head?: (NormalizedTx | NormalizedTxWithRates)[] | null;
+  nextCursor?: HistoryCursor | null;
+};
 
 export type SendFormState = {
   asset: string;
@@ -93,12 +97,9 @@ export function useZephyrConnection() {
       };
       const offState = (zephyr as any).onState?.(handleState);
       const offHistory = (zephyr as any).onHistory?.((payload: HistoryPayload) => {
-        const entries = Array.isArray((payload as any)?.items)
-          ? (payload as any).items
-          : Array.isArray(payload?.head)
-          ? payload.head
-          : null;
-        if (entries) setHistoryEntries(entries);
+        if (Array.isArray(payload?.head)) {
+          setHistoryEntries(payload.head);
+        }
       });
       return () => {
         try {
@@ -147,8 +148,8 @@ export function useZephyrConnection() {
       return;
     }
     try {
-      const page = await zephyr.getHistory().catch(() => null);
-      setHistoryEntries(Array.isArray(page?.items) ? page.items : null);
+      const page = await zephyr.getHistory();
+      setHistoryEntries(Array.isArray(page?.items) ? (page.items as (NormalizedTx | NormalizedTxWithRates)[]) : null);
     } catch (err) {
       console.debug("history fetch failed", err);
     }
@@ -314,30 +315,6 @@ export function useZephyrConnection() {
     setAutoConnectEnabled((prev) => !prev);
   }, []);
 
-  const onSwitchAccount = useCallback(
-    async (address: string) => {
-      if (!address) return;
-      if (!accounts || !accounts.includes(address)) return;
-      if (address === primaryAccount) return;
-      const previousAccounts = accounts ? [...accounts] : null;
-      setError(null);
-      try {
-        await zephyr.switchAccount(address);
-        setAccounts((prev) => {
-          if (!prev) return prev;
-          if (!prev.includes(address)) return prev;
-          return [address, ...prev.filter((acct) => acct !== address)];
-        });
-      } catch (err: any) {
-        const message = err?.message || String(err ?? "Switch account failed");
-        setError(message);
-        setAccounts(previousAccounts);
-        throw new Error(message);
-      }
-    },
-    [accounts, primaryAccount, zephyr],
-  );
-
   const balanceRows = useMemo<BalanceRow[]>(() => {
     if (!balances) return [];
 
@@ -413,7 +390,7 @@ export function useZephyrConnection() {
     sentTxid,
     heroButtonLabel,
     heroButtonDisabled,
-    onSwitchAccount,
+    onSwitchAccount: undefined,
     autoConnectEnabled,
     enableAutoConnect,
     disableAutoConnect,

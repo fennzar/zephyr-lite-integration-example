@@ -1,6 +1,6 @@
 import { assetLabel } from '@/lib/assetUtils';
 import { shortHash } from '@/lib/stringUtils';
-import type { NormalizedTx, NormalizedTxWithRates } from 'zephyr-extension-client';
+import type { NormalizedTx, NormalizedTxWithRates } from 'zephyr-lite-client';
 
 interface HistoryFeedProps {
   history: (NormalizedTxWithRates | NormalizedTx)[] | null;
