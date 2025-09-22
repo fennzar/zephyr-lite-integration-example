@@ -1,4 +1,4 @@
-# Zephyr Extension Connect Example
+# Zephyr Lite Integration Example
 
 A minimal **Next.js** project (Node 22+) that demonstrates how to discover, connect to and interact with the Zephyr WXT browser extension from a web app. The UI now includes a shared navigation bar, an auto-connect toggle and additional pages that help verify state persistence across routing.
 
