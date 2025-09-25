@@ -2,7 +2,7 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import type { ReactNode } from "react";
 
-import ZephyrHeroButton from "@/components/extension/ZephyrHeroButton";
+import { ZephyrHeroButton } from "zephyr-lite-react";
 import { useZephyrConnectionContext } from "@/context/ZephyrConnectionContext";
 
 type NavLink = {
@@ -12,7 +12,6 @@ type NavLink = {
 
 const NAV_LINKS: NavLink[] = [
   { href: "/", label: "Home" },
-  { href: "/extension-connect", label: "Extension Connect" },
   { href: "/portfolio", label: "Portfolio" },
   { href: "/activity", label: "Activity" },
 ];

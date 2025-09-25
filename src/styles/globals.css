@@ -798,6 +798,26 @@ button.inline:hover:not(:disabled) {
   gap: 8px;
 }
 
+.history-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.history-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.history-pagination .actions {
+  gap: 8px;
+}
+
 .history-head {
   display: flex;
   justify-content: space-between;

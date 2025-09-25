@@ -34,7 +34,7 @@ export default function ActivityPage() {
         </div>
         <div className="card">
           <h2 className="card__title">Transfer history</h2>
-          <HistoryFeed history={historyEntries} />
+          <HistoryFeed history={historyEntries} onRefresh={refreshHistory} />
         </div>
       </div>
     </>

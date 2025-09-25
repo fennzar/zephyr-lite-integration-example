@@ -63,9 +63,9 @@ export default function ClassicHeroButton({
   const handleClick = () => {
     if (heroButtonDisabled) return;
     if (isConnected) {
-      void onDisconnect();
+      onDisconnect && void onDisconnect();
     } else {
-      void onConnect();
+      onConnect && void onConnect();
     }
   };
 

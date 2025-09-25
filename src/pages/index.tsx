@@ -1,14 +1,13 @@
 import Head from "next/head";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
 import { BalancesView } from "@/components/extension/BalancesView";
 import { ConnectionActions } from "@/components/extension/ConnectionActions";
 import { ExtensionHeader } from "@/components/extension/ExtensionHeader";
 import { HistoryFeed } from "@/components/extension/HistoryFeed";
 import { SendTransferForm } from "@/components/extension/SendTransferForm";
-import ZephyrHeroButton from "@/components/extension/ZephyrHeroButton";
+import { ZephyrHeroButton } from "zephyr-lite-react";
 import ClassicHeroButton from "@/components/extension/ClassicHeroButton";
-import TestButton from "@/components/extension/TestButton";
 import { useThemePreference, type ThemeMode } from "@/hooks/useThemePreference";
 import { useZephyrConnectionContext } from "@/context/ZephyrConnectionContext";
 
@@ -38,6 +37,7 @@ export default function Home() {
     onDisconnect,
     onPing,
     refreshBalances,
+    refreshHistory,
     balanceRows,
     assetOptions,
     sendForm,
@@ -130,7 +130,6 @@ export default function Home() {
             <div className="hero__cta-stack">
               {renderHeroButton("tall")}
               {renderHeroButton("compact")}
-              <TestButton label="Test button" secondaryLabel="Just for demo" />
             </div>
           </div>
           <p className="hero__status">{heroStatus}</p>
@@ -163,7 +162,7 @@ export default function Home() {
             onChangeAmount={(value) => updateSendForm({ amount: value })}
             onSend={onSend}
           />
-          <HistoryFeed history={historyEntries} />
+          <HistoryFeed history={historyEntries} onRefresh={refreshHistory} />
           <BalancesView
             providerReady={providerReady}
             isConnected={isConnected}

@@ -18,7 +18,7 @@ A minimal **Next.js** project (Node 22+) that demonstrates how to discover, conn
    npm install
    ```
 
-   The project depends on [`zephyr-lite-client`](https://github.com/ZephyrProtocol/zephyr-lite-client). Install access credentials if the repository is private.
+   The project depends on [`zephyr-lite-react`](https://github.com/ZephyrProtocol/zephyr-lite-react), which in turn bundles the Zephyr Lite client. Ensure you have Git access to the private repositories if required.
 
 2. **Run the development server**:
 
@@ -26,20 +26,19 @@ A minimal **Next.js** project (Node 22+) that demonstrates how to discover, conn
    npm run dev
    ```
 
-   Open http://localhost:3000 to explore the demo. The navigation bar provides links to the Home, Extension Connect, Portfolio, and Activity pages.
+   Open http://localhost:3000 to explore the demo. The navigation bar provides links to the Home, Portfolio, and Activity pages.
 
-3. **Optional: use a local client build**
+3. **Optional: develop against local packages**
 
-   To develop against a local checkout instead of the Git dependency, update the `zephyr-lite-client` entry in `package.json` to point at your workspace.
+   To iterate on the React toolkit or client locally, update the `zephyr-lite-react` entry in `package.json` to point at your workspace checkout (for example, `"file:../zephyr-lite-react"`).
 
 ## Project Structure
 
 - `src/pages/_app.tsx` – wraps every page in the connection provider and shared layout (navbar + compact hero button).
 - `src/pages/index.tsx` – landing page with feature walkthrough, theme + auto-connect toggles, and live balances/history blocks.
-- `src/pages/extension-connect.tsx` – verbose example of connection flows, pinging, balance refresh, and transfers.
 - `src/pages/portfolio.tsx` & `src/pages/activity.tsx` – lightweight pages that consume shared state to verify persistence between routes.
 - `src/context/ZephyrConnectionContext.tsx` – provides the `useZephyrConnection` hook globally.
-- `zephyr-lite-client` – imported directly from the Git dependency; exposes `createZephyrClient` and associated types.
+- `zephyr-lite-react` – shared React hooks/components that communicate with the extension (and depend on `zephyr-lite-client`).
 - `src/components/extension/*` – reusable widgets (hero button, history feed, balances, etc.).
 
 ## Scripts
